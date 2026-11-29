@@ -80,11 +80,11 @@ export default function AsistenteIA() {
   };
 
   return (
-    <div className="fixed bottom-20 right-5 z-[9998] flex flex-col items-end">
+    <div className="fixed bottom-24 right-5 z-[9998] flex flex-col items-end">
 
       {/* Ventana flotante */}
       {abierto && (
-        <div className="mb-2 flex max-h-[72vh] w-[330px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-teal-900/15 bg-white shadow-2xl sm:w-[350px]">
+        <div className="mb-2.5 flex max-h-[68vh] w-[330px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-teal-900/15 bg-white shadow-2xl sm:w-[350px]">
 
           {/* Encabezado */}
           <div className="flex shrink-0 items-center justify-between gap-2 bg-teal-900 px-3.5 py-2.5 text-white">
