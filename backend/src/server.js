@@ -8,7 +8,7 @@ import {authenticate,roles,tokenFor,canResident,isFamily} from './auth.js';
 import {HttpError,bad,required,digits,id,str,onlyDate,onlyTime,onlyDatetime,dateToday,nowBolivia,displayEstado,scheduleDay,respond} from './utils.js';
 import dotenv from 'dotenv';
 import { evaluarConsultaExperta } from './expertSystem.js';
-
+import { manejarConsultaAsistente } from "./aiAssistant.js";
 
 dotenv.config();
 const app=express();app.disable('x-powered-by');app.use(helmet());app.use(cors({origin:(process.env.CORS_ORIGIN?process.env.CORS_ORIGIN.split(',').map(s=>s.trim().replace(/\/+$/,'')):['https://aynisalud-usalesiana.vercel.app','http://localhost:5173','http://127.0.0.1:5173'])}));app.use(express.json({limit:'100kb'}));
@@ -26,7 +26,12 @@ app.post('/api/auth/login',rateLimit({windowMs:15*60*1000,limit:10,standardHeade
  if(!u.length||!u[0].estado||!(await bcrypt.compare(String(req.body.contrasena),u[0].contrasena_hash)))throw new HttpError(401,'Correo o contraseña incorrectos.');
  const {contrasena_hash,...user}=u[0];res.json({token:tokenFor(user),user});
 }));
-app.use('/api',authenticate);
+
+app.post('/api/asistente-ia', respond(manejarConsultaAsistente));
+
+app.use('/api', authenticate);
+
+// Continúan las demás rutas...
 app.get('/api/auth/me',(req,res)=>res.json({user:req.user}));
 app.get('/api/roles',roles('administrador'),respond(async(req,res)=>res.json(await rows('SELECT * FROM roles ORDER BY id_rol'))));
 
