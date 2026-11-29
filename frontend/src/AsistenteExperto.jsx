@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'https://aynisalud.onrender.com').replace(/\/+$/, '');
 
@@ -8,12 +8,19 @@ export default function AsistenteExperto() {
   const [cargando, setCargando] = useState(false);
   const [respuesta, setRespuesta] = useState(null);
   const [error, setError] = useState('');
+  const finPanelRef = useRef(null);
 
   const sugerencias = [
     'Protocolo presión arterial alta',
     'Pautas dieta blanda e hiposódica',
     'Protocolo de los 5 correctos en fármacos'
   ];
+
+  useEffect(() => {
+    if (abierto) {
+      finPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [respuesta, cargando, error, abierto]);
 
   const enviarConsulta = async (textoConsulta) => {
     const pregunta = textoConsulta || consulta;
@@ -78,38 +85,143 @@ export default function AsistenteExperto() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 font-sans">
-      {!abierto && (
-        <button type="button" onClick={() => setAbierto(true)} className="flex items-center gap-3 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-base px-5 py-4 rounded-full shadow-lg transition-transform transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-300">
-          <span className="text-xl">🩺</span><span>Asistente Experto</span>
-        </button>
-      )}
+    <div className="fixed bottom-6 right-6 z-[9997] flex flex-col items-end font-sans">
+
+      {/* Ventana flotante */}
       {abierto && (
-        <div className="w-96 max-w-[92vw] bg-white border-2 border-teal-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-          <div className="bg-teal-800 text-white px-5 py-4 flex justify-between items-center">
-            <div><h3 className="text-lg font-bold flex items-center gap-2"><span>🩺</span> Asistente Gerontológico</h3><p className="text-xs text-teal-100">Sistema Experto Local • AyniSalud</p></div>
-            <button type="button" onClick={() => setAbierto(false)} className="text-white hover:bg-teal-700 rounded-lg p-2 text-lg font-bold" aria-label="Cerrar asistente">✕</button>
+        <div className="mb-2.5 flex max-h-[62vh] w-[320px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-teal-900/15 bg-white shadow-2xl sm:w-[340px]">
+
+          {/* Encabezado */}
+          <div className="flex shrink-0 items-center justify-between gap-2 bg-teal-900 px-3.5 py-2.5 text-white">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 text-sm">
+                🩺
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="truncate text-sm font-bold leading-tight">
+                  Asistente Gerontológico
+                </h3>
+                <p className="truncate text-[11px] text-teal-100">
+                  Sistema Experto Local • AyniSalud
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAbierto(false)}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base text-white transition hover:bg-white/10"
+              aria-label="Cerrar asistente"
+            >
+              ×
+            </button>
           </div>
-          <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto bg-slate-50">
-            <div><p className="text-sm font-semibold text-slate-700 mb-2">Consultas rápidas de turno:</p><div className="flex flex-wrap gap-2">
-              {sugerencias.map((sug) => <button key={sug} type="button" disabled={cargando} onClick={() => enviarConsulta(sug)} className="text-left text-sm bg-white hover:bg-teal-50 disabled:opacity-50 text-teal-900 border border-teal-300 px-3 py-2 rounded-lg transition">{sug}</button>)}
-            </div></div>
-            <form onSubmit={(e) => { e.preventDefault(); enviarConsulta(); }} className="space-y-3">
-              <label className="block text-sm font-semibold text-slate-800">Escribe tu consulta operativa o clínica:</label>
-              <textarea rows="2" value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder="Ej. ¿Qué hacer si hay retraso en medicación?" maxLength={1000} className="w-full p-3 text-base text-slate-900 bg-white border-2 border-slate-300 rounded-xl focus:border-teal-600 focus:outline-none" />
-              <button type="submit" disabled={cargando || !consulta.trim()} className="w-full bg-teal-700 hover:bg-teal-800 disabled:bg-slate-400 text-white font-bold text-base py-3 rounded-xl shadow transition">{cargando ? 'Analizando protocolo...' : 'Consultar Protocolo'}</button>
+
+          {/* Cuerpo con scroll interno */}
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-white p-3">
+
+            {/* Sugerencias rápidas */}
+            <div>
+              <p className="mb-1.5 text-[11px] font-semibold text-slate-600">
+                Consultas rápidas de turno:
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {sugerencias.map((sug) => (
+                  <button
+                    key={sug}
+                    type="button"
+                    disabled={cargando}
+                    onClick={() => enviarConsulta(sug)}
+                    className="rounded-lg border border-teal-800/20 bg-slate-100 px-2.5 py-1 text-left text-[11.5px] text-teal-950 transition hover:bg-teal-50 disabled:opacity-50"
+                  >
+                    {sug}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Formulario */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                enviarConsulta();
+              }}
+              className="space-y-1.5 border-t border-slate-100 pt-2"
+            >
+              <label className="block text-[11.5px] font-semibold text-slate-700">
+                Consulta operativa o clínica:
+              </label>
+              <textarea
+                rows={2}
+                value={consulta}
+                onChange={(e) => setConsulta(e.target.value)}
+                placeholder="Ej. ¿Qué hacer si hay retraso en medicación?"
+                maxLength={1000}
+                className="w-full resize-none rounded-xl border border-slate-300 px-2.5 py-1.5 text-[12.5px] text-slate-800 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/10"
+              />
+
+              <button
+                type="submit"
+                disabled={cargando || !consulta.trim()}
+                className="w-full rounded-xl bg-teal-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {cargando ? 'Analizando protocolo...' : 'Consultar Protocolo'}
+              </button>
             </form>
-            {error && <div role="alert" className="p-3 bg-red-50 border border-red-300 text-red-800 text-sm rounded-xl">{error}</div>}
-            {respuesta && (
-              <div className="bg-white border-2 border-teal-600 rounded-xl p-4 space-y-2 shadow-sm">
-                <div className="flex justify-between items-center gap-2"><span className="text-xs font-bold uppercase tracking-wider text-teal-800">{respuesta.categoria}</span><span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${colorPrioridad(respuesta.nivelPrioridad)}`}>Prioridad {respuesta.nivelPrioridad}</span></div>
-                <p className="text-base text-slate-800 leading-relaxed">{respuesta.recomendacion}</p>
-                <p className="text-xs text-slate-500">Orientación de apoyo; no sustituye la valoración del personal sanitario.</p>
+
+            {/* Error */}
+            {error && (
+              <div
+                role="alert"
+                className="break-words rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700"
+              >
+                {error}
               </div>
             )}
+
+            {/* Resultado del protocolo */}
+            {respuesta && (
+              <div className="space-y-2 rounded-2xl rounded-tl-sm border border-slate-200/80 bg-slate-100 p-3 text-slate-700">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-teal-800">
+                    {respuesta.categoria}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${colorPrioridad(respuesta.nivelPrioridad)}`}
+                  >
+                    Prioridad {respuesta.nivelPrioridad}
+                  </span>
+                </div>
+                <p className="whitespace-pre-wrap text-[12.5px] leading-[1.35rem] text-slate-800">
+                  {respuesta.recomendacion}
+                </p>
+              </div>
+            )}
+
+            {/* Nota informativa */}
+            <p className="mt-auto text-center text-[10px] leading-snug text-slate-400">
+              Orientación de apoyo; no sustituye la valoración del personal sanitario.
+            </p>
+
+            <div ref={finPanelRef} />
           </div>
         </div>
       )}
+
+      {/* Botón flotante Asistente Experto */}
+      <button
+  type="button"
+  onClick={() => setAbierto(!abierto)}
+  className="flex items-center gap-2 rounded-full bg-teal-800 px-4 py-2.5 text-white shadow-xl transition duration-200 hover:-translate-y-0.5 hover:bg-teal-900 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+  aria-label={abierto ? 'Cerrar Asistente Experto' : 'Abrir Asistente Experto'}
+>
+  <span className="text-base">🩺</span>
+  <span className="text-[13px] font-semibold">
+    {abierto ? 'Cerrar Experto' : 'Asistente Experto'}
+  </span>
+</button>
+
     </div>
   );
 }

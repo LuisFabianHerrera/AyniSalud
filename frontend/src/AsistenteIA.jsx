@@ -80,11 +80,11 @@ export default function AsistenteIA() {
   };
 
   return (
-    <div className="fixed bottom-24 right-5 z-[9998] flex flex-col items-end">
+    <div className="fixed bottom-[88px] right-6 z-[9998] flex flex-col items-end">
 
       {/* Ventana flotante */}
       {abierto && (
-        <div className="mb-2.5 flex max-h-[68vh] w-[330px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-teal-900/15 bg-white shadow-2xl sm:w-[350px]">
+        <div className="mb-2.5 flex max-h-[62vh] w-[320px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-teal-900/15 bg-white shadow-2xl sm:w-[340px]">
 
           {/* Encabezado */}
           <div className="flex shrink-0 items-center justify-between gap-2 bg-teal-900 px-3.5 py-2.5 text-white">
@@ -134,7 +134,7 @@ export default function AsistenteIA() {
                     )}
 
                     <div
-                      className={`max-w-[90%] break-words whitespace-pre-wrap rounded-2xl px-3 py-2 text-[12.5px] leading-[1.4rem] ${
+                      className={`max-w-[90%] break-words whitespace-pre-wrap rounded-2xl px-3 py-2 text-[12.5px] leading-[1.35rem] ${
                         esUsuario
                           ? "rounded-tr-sm bg-teal-800 text-white shadow-sm"
                           : "rounded-tl-sm border border-slate-200/80 bg-slate-100 text-slate-700"
@@ -193,17 +193,17 @@ export default function AsistenteIA() {
 
       {/* Botón flotante IA */}
       <button
-        type="button"
-        onClick={() => setAbierto(!abierto)}
-        className="flex items-center gap-2 rounded-full bg-teal-800 px-4 py-2.5 text-white shadow-xl transition duration-200 hover:-translate-y-0.5 hover:bg-teal-900 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-        aria-label={abierto ? "Cerrar Asistente IA" : "Abrir Asistente IA"}
-      >
-        <span className="text-base">✨</span>
+  type="button"
+  onClick={() => setAbierto(!abierto)}
+  className="flex items-center gap-2 rounded-full bg-teal-800 px-4 py-2.5 text-white shadow-xl transition duration-200 hover:-translate-y-0.5 hover:bg-teal-900 hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+  aria-label={abierto ? "Cerrar Asistente IA" : "Abrir Asistente IA"}
+>
+  <span className="text-base">✨</span>
 
-        <span className="text-xs font-semibold">
-          {abierto ? "Cerrar IA" : "Asistente IA"}
-        </span>
-      </button>
+  <span className="text-[13px] font-semibold">
+    {abierto ? "Cerrar IA" : "Asistente IA"}
+  </span>
+</button>
 
     </div>
   );
